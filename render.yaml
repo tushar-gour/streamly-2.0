@@ -1,0 +1,74 @@
+# Render deployment: references pre-existing free datastores.
+# Media storage is not yet configured; AWS account credentials are not included.
+services:
+  - type: web
+    name: streamly-api
+    runtime: node
+    plan: free
+    region: singapore
+    branch: deploy/render
+    rootDir: backend
+    buildCommand: npm ci --include=dev && npm run prisma:generate && npm run build
+    startCommand: npx prisma migrate deploy && npm run seed:rbac && exec node dist/src/index.js
+    healthCheckPath: /api/v1/healthcheck
+    autoDeployTrigger: off
+    domains:
+      - streamly-api.tushargour.com
+    envVars:
+      - key: NODE_VERSION
+        value: "24.22.3"
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: streamly-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          name: streamly-redis
+          type: keyvalue
+          property: connectionString
+      - key: ACCESS_TOKEN_SECRET
+        generateValue: true
+      - key: REFRESH_TOKEN_SECRET
+        generateValue: true
+      - key: CORS_ORIGIN
+        value: "https://streamly.tushargour.com,https://streamly-pink-iota.vercel.app"
+      - key: APP_PUBLIC_BASE_URL
+        value: https://streamly.tushargour.com
+      - key: SERVER_PUBLIC_BASE_URL
+        value: https://streamly-api.tushargour.com
+      - key: API_DOCS_SERVER_URL
+        value: https://streamly-api.tushargour.com
+      - key: CORS_CREDENTIALS
+        value: "true"
+      - key: TRUST_PROXY
+        value: "1"
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: COOKIE_SAME_SITE
+        value: strict
+      - key: REDIS_ENABLED
+        value: "true"
+      - key: JOBS_ENABLED
+        value: "false"
+      - key: CACHE_ENABLED
+        value: "true"
+      - key: MEDIA_STORAGE_PROVIDER
+        value: s3
+      - key: AWS_REGION
+        value: ap-south-1
+      - key: AWS_S3_BUCKET
+        value: streamly-media-tushar
+      - key: VIDEO_STREAMING_ENABLED
+        value: "false"
+      - key: THUMBNAIL_GENERATION_ENABLED
+        value: "false"
+      - key: THUMBNAIL_QUEUE_ENABLED
+        value: "false"
+      - key: EMAIL_ENABLED
+        value: "false"
+      - key: SMS_ENABLED
+        value: "false"
+      - key: CAPTCHA_ENABLED
+        value: "false"
