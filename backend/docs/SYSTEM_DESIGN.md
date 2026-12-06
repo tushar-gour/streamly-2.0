@@ -117,7 +117,7 @@ fail API requests.
 
 BullMQ queues offload background-ready workflows:
 
-- email verification through SendGrid when configured
+- email verification through Resend when configured
 - notification job foundation with Twilio SMS provider support
 - auth cleanup jobs
 - S3 ffmpeg thumbnail extraction jobs

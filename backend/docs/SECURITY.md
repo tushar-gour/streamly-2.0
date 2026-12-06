@@ -90,7 +90,7 @@ Email verification token infrastructure exists:
 - expiry is recorded
 - used tokens cannot be reused
 
-Email verification delivery uses Twilio SendGrid when explicitly configured.
+Email verification delivery uses Resend when explicitly configured.
 Tests and CI use no-op delivery.
 
 ## RBAC Model

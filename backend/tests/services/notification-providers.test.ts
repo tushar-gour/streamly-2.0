@@ -1,9 +1,13 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 describe("notification providers", () => {
     beforeEach(() => {
         vi.resetModules();
         vi.clearAllMocks();
+    });
+
+    afterEach(() => {
+        vi.unstubAllGlobals();
     });
 
     it("uses no-op email provider when email delivery is disabled", async () => {
@@ -28,49 +32,103 @@ describe("notification providers", () => {
         });
     });
 
-    it("builds SendGrid email payload without real network calls", async () => {
-        const setApiKey = vi.fn();
-        const send = vi.fn(async () => [{ statusCode: 202 }]);
-
-        vi.doMock("@sendgrid/mail", () => ({
-            default: { setApiKey, send },
-        }));
-
+    const configureResend = () => {
         process.env.EMAIL_ENABLED = "true";
-        process.env.EMAIL_PROVIDER = "sendgrid";
-        process.env.SENDGRID_API_KEY = "test-sendgrid-api-key";
-        process.env.SENDGRID_FROM_EMAIL = "no-reply@example.com";
-        process.env.SENDGRID_FROM_NAME = "Streamly";
-        process.env.APP_PUBLIC_BASE_URL = "https://streamly.zytheran.me";
+        process.env.EMAIL_PROVIDER = "resend";
+        process.env.RESEND_API_KEY = "re_test_key";
+        process.env.RESEND_FROM_EMAIL = "noreply@tushargour.com";
+        process.env.RESEND_FROM_NAME = "Streamly";
+        process.env.APP_PUBLIC_BASE_URL = "https://streamly.tushargour.com";
+    };
 
-        const { SendGridEmailProvider } = await import(
-            "../../src/infrastructure/notifications/email/sendgrid-email.provider.js"
+    it("uses Resend for verification email and OTP without network calls", async () => {
+        configureResend();
+        const send = vi
+            .fn<typeof fetch>()
+            .mockResolvedValue(
+                new Response(JSON.stringify({ id: "test-email-id" }), {
+                    status: 200,
+                })
+            );
+        vi.stubGlobal("fetch", send);
+
+        const { createEmailProvider } = await import(
+            "../../src/infrastructure/notifications/email/email-provider.factory.js"
         );
-
-        const provider = new SendGridEmailProvider();
+        const provider = createEmailProvider();
         const result = await provider.sendEmailVerification({
             userId: "user-1",
             email: "user@example.com",
             username: "streamer",
             token: "verification-token",
-            expiresAt: "2026-07-01T00:00:00.000Z",
         });
-
-        expect(result.delivered).toBe(true);
-        expect(setApiKey).toHaveBeenCalledWith("test-sendgrid-api-key");
+        expect(result).toEqual({ delivered: true, provider: "resend" });
         expect(send).toHaveBeenCalledWith(
+            "https://api.resend.com/emails",
             expect.objectContaining({
-                to: "user@example.com",
-                from: {
-                    email: "no-reply@example.com",
-                    name: "Streamly",
+                method: "POST",
+                headers: {
+                    Authorization: "Bearer re_test_key",
+                    "Content-Type": "application/json",
                 },
-                subject: "Verify your Streamly email address",
-                html: expect.stringContaining(
-                    "https://streamly.zytheran.me/api/v1/users/verify-email"
-                ),
             })
         );
+        const verificationBody = JSON.parse(
+            send.mock.calls[0][1]?.body as string
+        );
+        expect(verificationBody).toMatchObject({
+            from: "Streamly <noreply@tushargour.com>",
+            to: ["user@example.com"],
+            subject: "Verify your Streamly email address",
+            html: expect.stringContaining("verification-token"),
+            text: expect.stringContaining("verification-token"),
+        });
+
+        const otpResult = await provider.sendOtp({
+            userId: "user-1",
+            email: "user@example.com",
+            code: "123456",
+        });
+        expect(otpResult).toEqual({ delivered: true, provider: "resend" });
+        expect(JSON.parse(send.mock.calls[1][1]?.body as string)).toMatchObject(
+            {
+                from: "Streamly <noreply@tushargour.com>",
+                to: ["user@example.com"],
+                text: expect.stringContaining("123456"),
+                html: expect.stringContaining("123456"),
+            }
+        );
+    });
+
+    it("rejects unsuccessful Resend requests instead of reporting delivery", async () => {
+        configureResend();
+        vi.stubGlobal(
+            "fetch",
+            vi
+                .fn<typeof fetch>()
+                .mockResolvedValue(
+                    new Response(
+                        JSON.stringify({ message: "sensitive response" }),
+                        { status: 401 }
+                    )
+                )
+        );
+        const { createEmailProvider } = await import(
+            "../../src/infrastructure/notifications/email/email-provider.factory.js"
+        );
+        const provider = createEmailProvider();
+        await expect(
+            provider.sendOtp({
+                email: "user@example.com",
+                code: "123456",
+            })
+        ).rejects.toThrow("Resend email delivery failed (HTTP 401)");
+        await expect(
+            provider.sendEmailVerification({
+                email: "user@example.com",
+                token: "verification-token",
+            })
+        ).rejects.toThrow("Resend email delivery failed (HTTP 401)");
     });
 
     it("uses no-op SMS provider when SMS delivery is disabled", async () => {

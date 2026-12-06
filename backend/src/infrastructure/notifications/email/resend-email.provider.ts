@@ -1,5 +1,3 @@
-import sendgridMail from "@sendgrid/mail";
-
 import { appConfig } from "../../../config/env.js";
 import { createLogger, serializeError } from "../../logger/logger.js";
 import {
@@ -7,15 +5,35 @@ import {
     createOtpEmailTemplate,
 } from "./email-template.service.js";
 
-const sendgridLogger = createLogger("sendgrid-email-provider");
+const resendLogger = createLogger("resend-email-provider");
 
-class SendGridEmailProvider {
-    #configured = false;
+class ResendEmailProvider {
+    async #send(
+        to: string,
+        template: { subject: string; text: string; html: string }
+    ) {
+        const name = appConfig.email.resendFromName;
+        const email = appConfig.email.resendFromEmail;
+        const response = await fetch("https://api.resend.com/emails", {
+            method: "POST",
+            headers: {
+                Authorization: `Bearer ${appConfig.email.resendApiKey}`,
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+                from: name ? `${name} <${email}>` : email,
+                to: [to],
+                ...template,
+            }),
+            signal: AbortSignal.timeout(10_000),
+        });
 
-    #configure() {
-        if (this.#configured) return;
-        sendgridMail.setApiKey(appConfig.email.sendgridApiKey);
-        this.#configured = true;
+        if (!response.ok) {
+            // Do not log or expose response bodies that may contain sensitive data.
+            throw new Error(
+                `Resend email delivery failed (HTTP ${response.status})`
+            );
+        }
     }
 
     async sendEmailVerification(payload: {
@@ -31,7 +49,6 @@ class SendGridEmailProvider {
             );
         }
 
-        this.#configure();
         const template = createEmailVerificationTemplate({
             username: payload.username,
             token: payload.token,
@@ -39,33 +56,24 @@ class SendGridEmailProvider {
         });
 
         try {
-            await sendgridMail.send({
-                to: payload.email,
-                from: {
-                    email: appConfig.email.sendgridFromEmail,
-                    name: appConfig.email.sendgridFromName,
-                },
-                subject: template.subject,
-                text: template.text,
-                html: template.html,
-            });
+            await this.#send(payload.email, template);
 
-            sendgridLogger.info(
-                { userId: payload.userId, provider: "sendgrid" },
+            resendLogger.info(
+                { userId: payload.userId, provider: "resend" },
                 "email verification sent"
             );
 
             return {
                 delivered: true,
-                provider: "sendgrid",
+                provider: "resend",
             };
         } catch (error) {
-            sendgridLogger.error(
+            resendLogger.error(
                 {
                     userId: payload.userId,
                     error: serializeError(error),
                 },
-                "sendgrid email delivery failed"
+                "resend email delivery failed"
             );
             throw error;
         }
@@ -83,7 +91,6 @@ class SendGridEmailProvider {
             throw new Error("Email recipient and OTP code are required");
         }
 
-        this.#configure();
         const template = createOtpEmailTemplate({
             username: payload.username,
             code: payload.code,
@@ -91,27 +98,18 @@ class SendGridEmailProvider {
             purpose: payload.purpose,
         });
 
-        await sendgridMail.send({
-            to: payload.email,
-            from: {
-                email: appConfig.email.sendgridFromEmail,
-                name: appConfig.email.sendgridFromName,
-            },
-            subject: template.subject,
-            text: template.text,
-            html: template.html,
-        });
+        await this.#send(payload.email, template);
 
-        sendgridLogger.info(
-            { userId: payload.userId, provider: "sendgrid" },
+        resendLogger.info(
+            { userId: payload.userId, provider: "resend" },
             "otp email sent"
         );
 
         return {
             delivered: true,
-            provider: "sendgrid",
+            provider: "resend",
         };
     }
 }
 
-export { SendGridEmailProvider };
+export { ResendEmailProvider };

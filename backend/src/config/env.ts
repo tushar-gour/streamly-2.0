@@ -303,9 +303,9 @@ const appConfig = Object.freeze({
     email: Object.freeze({
         enabled: readBooleanEnv("EMAIL_ENABLED", false),
         provider: readEnv("EMAIL_PROVIDER", "noop"),
-        sendgridApiKey: readEnv("SENDGRID_API_KEY"),
-        sendgridFromEmail: readEnv("SENDGRID_FROM_EMAIL"),
-        sendgridFromName: readEnv("SENDGRID_FROM_NAME", "Streamly"),
+        resendApiKey: readEnv("RESEND_API_KEY"),
+        resendFromEmail: readEnv("RESEND_FROM_EMAIL"),
+        resendFromName: readEnv("RESEND_FROM_NAME", "Streamly"),
     }),
     sms: Object.freeze({
         enabled: readBooleanEnv("SMS_ENABLED", false),
@@ -364,11 +364,10 @@ const assertStartupConfig = () => {
             !diagnostic.isValid && !missingKeys.includes(diagnostic.key)
     );
 
-    if (appConfig.email.enabled && appConfig.email.provider === "sendgrid") {
-        if (!appConfig.email.sendgridApiKey)
-            missingKeys.push("SENDGRID_API_KEY");
-        if (!appConfig.email.sendgridFromEmail)
-            missingKeys.push("SENDGRID_FROM_EMAIL");
+    if (appConfig.email.enabled && appConfig.email.provider === "resend") {
+        if (!appConfig.email.resendApiKey) missingKeys.push("RESEND_API_KEY");
+        if (!appConfig.email.resendFromEmail)
+            missingKeys.push("RESEND_FROM_EMAIL");
     }
 
     if (appConfig.sms.enabled && appConfig.sms.provider === "twilio") {

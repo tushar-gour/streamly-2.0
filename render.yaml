@@ -61,7 +61,15 @@ services:
       - key: THUMBNAIL_QUEUE_ENABLED
         value: "false"
       - key: EMAIL_ENABLED
-        value: "false"
+        value: "true"
+      - key: EMAIL_PROVIDER
+        value: resend
+      - key: RESEND_API_KEY
+        sync: false
+      - key: RESEND_FROM_EMAIL
+        value: noreply@tushargour.com
+      - key: RESEND_FROM_NAME
+        value: Streamly
       - key: SMS_ENABLED
         value: "false"
       - key: CAPTCHA_ENABLED

@@ -150,18 +150,18 @@ Use long random secrets in production.
 | `CAPTCHA_FAILURE_THRESHOLD` | Optional | `3` | Failure count before captcha |
 | `CAPTCHA_TRUST_TTL_SECONDS` | Optional | `1800` | Captcha trust TTL |
 
-## Email / Twilio SendGrid
+## Email / Resend
 
 | Variable | Required | Safe local example | Purpose |
 | --- | --- | --- | --- |
 | `EMAIL_ENABLED` | Optional | `false` | Enables real email provider calls |
-| `EMAIL_PROVIDER` | Optional | `noop` local, `sendgrid` production | Email provider |
-| `SENDGRID_API_KEY` | Conditional | empty | Required when SendGrid is enabled |
-| `SENDGRID_FROM_EMAIL` | Conditional | `no-reply@zytheran.me` | Verified sender email |
-| `SENDGRID_FROM_NAME` | Optional | `Streamly` | Sender display name |
+| `EMAIL_PROVIDER` | Optional | `noop` local, `resend` production | Email provider |
+| `RESEND_API_KEY` | Conditional | empty | Required when Resend is enabled |
+| `RESEND_FROM_EMAIL` | Conditional | `noreply@tushargour.com` | Verified sender email |
+| `RESEND_FROM_NAME` | Optional | `Streamly` | Sender display name |
 
-SendGrid credentials are required only when `EMAIL_ENABLED=true` and
-`EMAIL_PROVIDER=sendgrid`.
+Resend credentials are required only when `EMAIL_ENABLED=true` and
+`EMAIL_PROVIDER=resend`.
 
 ## SMS / Twilio
 

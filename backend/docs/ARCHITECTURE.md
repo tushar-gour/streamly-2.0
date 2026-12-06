@@ -184,7 +184,7 @@ sequenceDiagram
 
 Current queues support email verification, notifications, cleanup, S3 thumbnail
 generation, and job health verification. Email delivery uses Twilio
-SendGrid when configured, while SMS notification infrastructure uses Twilio
+Resend when configured, while SMS notification infrastructure uses Twilio
 when enabled.
 
 ## Cache Flow

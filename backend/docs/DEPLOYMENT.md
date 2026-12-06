@@ -103,8 +103,8 @@ Set production-safe values for:
 - `VIDEO_STREAMING_ENABLED`
 - `EMAIL_ENABLED`
 - `EMAIL_PROVIDER`
-- `SENDGRID_API_KEY`
-- `SENDGRID_FROM_EMAIL`
+- `RESEND_API_KEY`
+- `RESEND_FROM_EMAIL`
 - `SMS_ENABLED`
 - `SMS_PROVIDER`
 - `TWILIO_ACCOUNT_SID`
@@ -141,8 +141,8 @@ proxy buffering disabled for streaming behavior.
 
 ## Email, SMS, And Thumbnails
 
-- Email verification jobs use Twilio SendGrid when `EMAIL_ENABLED=true` and
-  `EMAIL_PROVIDER=sendgrid`.
+- Email verification jobs use Resend when `EMAIL_ENABLED=true` and
+  `EMAIL_PROVIDER=resend`.
 - SMS notification infrastructure uses Twilio when `SMS_ENABLED=true` and
   `SMS_PROVIDER=twilio`.
 - Thumbnail jobs generate ffmpeg-extracted 16:9 thumbnails for S3 media when

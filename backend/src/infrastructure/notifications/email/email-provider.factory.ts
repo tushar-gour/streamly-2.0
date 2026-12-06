@@ -1,10 +1,10 @@
 import { appConfig } from "../../../config/env.js";
 import { NoopEmailProvider } from "./noop-email.provider.js";
-import { SendGridEmailProvider } from "./sendgrid-email.provider.js";
+import { ResendEmailProvider } from "./resend-email.provider.js";
 
 const createEmailProvider = () => {
-    if (appConfig.email.enabled && appConfig.email.provider === "sendgrid") {
-        return new SendGridEmailProvider();
+    if (appConfig.email.enabled && appConfig.email.provider === "resend") {
+        return new ResendEmailProvider();
     }
 
     return new NoopEmailProvider();
