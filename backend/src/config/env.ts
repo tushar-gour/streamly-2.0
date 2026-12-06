@@ -307,15 +307,6 @@ const appConfig = Object.freeze({
         resendFromEmail: readEnv("RESEND_FROM_EMAIL"),
         resendFromName: readEnv("RESEND_FROM_NAME", "Streamly"),
     }),
-    sms: Object.freeze({
-        enabled: readBooleanEnv("SMS_ENABLED", false),
-        provider: readEnv("SMS_PROVIDER", "noop"),
-        twilioAccountSid: readEnv("TWILIO_ACCOUNT_SID"),
-        twilioAuthToken: readEnv("TWILIO_AUTH_TOKEN"),
-        twilioPhoneNumber: readEnv("TWILIO_PHONE_NUMBER"),
-        twilioWhatsAppFrom: readEnv("TWILIO_WHATSAPP_FROM"),
-        twilioMessagingServiceSid: readEnv("TWILIO_MESSAGING_SERVICE_SID"),
-    }),
     rbac: Object.freeze({
         defaultRole: readEnv("RBAC_DEFAULT_ROLE", "user"),
         adminEmail: readEnv("RBAC_ADMIN_EMAIL"),
@@ -368,21 +359,6 @@ const assertStartupConfig = () => {
         if (!appConfig.email.resendApiKey) missingKeys.push("RESEND_API_KEY");
         if (!appConfig.email.resendFromEmail)
             missingKeys.push("RESEND_FROM_EMAIL");
-    }
-
-    if (appConfig.sms.enabled && appConfig.sms.provider === "twilio") {
-        if (!appConfig.sms.twilioAccountSid)
-            missingKeys.push("TWILIO_ACCOUNT_SID");
-        if (!appConfig.sms.twilioAuthToken)
-            missingKeys.push("TWILIO_AUTH_TOKEN");
-        if (
-            !appConfig.sms.twilioPhoneNumber &&
-            !appConfig.sms.twilioMessagingServiceSid
-        ) {
-            missingKeys.push(
-                "TWILIO_PHONE_NUMBER or TWILIO_MESSAGING_SERVICE_SID"
-            );
-        }
     }
 
     if (

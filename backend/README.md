@@ -54,7 +54,7 @@ runtime operations, and developer experience.
 | Production Auth | JWT access tokens, refresh rotation, OTP login, TOTP MFA, short-lived MFA trust |
 | Authorization | RBAC roles, permissions, user-role mappings, ownership policies |
 | Redis + BullMQ | Cache foundation, queue infrastructure, separate worker runtime |
-| Provider Integrations | AWS S3, Resend, Twilio SMS, Twilio WhatsApp, Cloudflare Turnstile |
+| Provider Integrations | AWS S3, Resend, Cloudflare Turnstile |
 | Security Hardening | Helmet, CORS, rate limits, sanitization, secure cookies, trusted proxy |
 | Observability | Pino JSON logs, request IDs, correlation IDs, redaction, audit log foundation |
 | Docker Runtime | App, worker, PostgreSQL, Redis, and Nginx in Docker Compose |
@@ -290,7 +290,7 @@ BullMQ queues are backed by Redis and processed by a separate worker service.
 | Queue | Purpose |
 | --- | --- |
 | `streamly-email` | Email verification delivery through Resend when configured |
-| `streamly-notification` | Notification foundation with Twilio SMS provider support |
+| `streamly-notification` | Notification foundation (phone delivery disabled) |
 | `streamly-thumbnail` | S3 ffmpeg frame extraction |
 | `streamly-cleanup` | Expired auth artifact cleanup |
 | `streamly-verification` | Safe queue verification |
@@ -471,7 +471,7 @@ nginx/                       reverse proxy config
 
 - AWS deployment is manual and not automated in this repository.
 - Real credentials must be configured by the owner in production env files.
-- Resend and Twilio SMS providers require production credentials.
+- Resend requires production credentials.
 - S3 storage uses `MEDIA_STORAGE_PROVIDER=s3`; EC2 should use an attached IAM role.
 - Redis-backed distributed rate limiting is not implemented.
 - External monitoring and tracing are not integrated.

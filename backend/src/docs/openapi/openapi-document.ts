@@ -211,7 +211,7 @@ const openApiDocument = {
         "/api/v1/users/auth/signup/phone/start": {
             post: {
                 tags: ["Auth"],
-                summary: "Start optional phone verification",
+                summary: "Phone verification unavailable",
                 description: protectedDescription(),
                 security: authSecurity,
                 requestBody: {
@@ -299,7 +299,7 @@ const openApiDocument = {
                 tags: ["Auth"],
                 summary: "Start smart login",
                 description:
-                    "Supports email-password, email-otp, phone-sms-otp, and phone-whatsapp-otp. May return captchaRequired or mfaRequired.",
+                    "Supports email-password and email-otp. May return captchaRequired or mfaRequired.",
                 requestBody: {
                     required: true,
                     content: jsonContent({
@@ -308,12 +308,7 @@ const openApiDocument = {
                         properties: {
                             method: {
                                 type: "string",
-                                enum: [
-                                    "email-password",
-                                    "email-otp",
-                                    "phone-sms-otp",
-                                    "phone-whatsapp-otp",
-                                ],
+                                enum: ["email-password", "email-otp"],
                             },
                             identifier: { type: "string" },
                             password: { type: "string" },

@@ -3,8 +3,6 @@ import crypto from "node:crypto";
 import { appConfig } from "../../config/env.js";
 import { prisma } from "../../infrastructure/database/prisma/client.js";
 import { createEmailProvider } from "../../infrastructure/notifications/email/email-provider.factory.js";
-import { createSmsProvider } from "../../infrastructure/notifications/sms/sms-provider.factory.js";
-import { createWhatsAppProvider } from "../../infrastructure/notifications/whatsapp/whatsapp-provider.factory.js";
 import { ApiError } from "../../shared/errors/api-error.js";
 import { createId } from "../../shared/helpers/id-generator.js";
 
@@ -31,8 +29,6 @@ type CreateChallengeInput = {
 
 class OtpService {
     readonly #emailProvider = createEmailProvider();
-    readonly #smsProvider = createSmsProvider();
-    readonly #whatsappProvider = createWhatsAppProvider();
 
     async createChallenge({
         userId,
@@ -41,6 +37,12 @@ class OtpService {
         purpose,
         username,
     }: CreateChallengeInput) {
+        if (channel !== "email") {
+            throw new ApiError(
+                503,
+                "Phone OTP is unavailable; use email OTP instead"
+            );
+        }
         if (!appConfig.otp.enabled) {
             throw new ApiError(503, "OTP authentication is disabled");
         }
@@ -149,22 +151,10 @@ class OtpService {
             });
         }
 
-        const message = `Your Streamly verification code is ${code}. It expires in ${Math.ceil(
-            appConfig.otp.expirySeconds / 60
-        )} minutes.`;
-
-        if (channel === "whatsapp") {
-            return this.#whatsappProvider.sendWhatsApp({
-                to: identifier,
-                body: message,
-            });
-        }
-
-        return this.#smsProvider.sendSms({
-            to: identifier,
-            message,
-            userId,
-        });
+        throw new ApiError(
+            503,
+            "Phone OTP is unavailable; use email OTP instead"
+        );
     }
 }
 

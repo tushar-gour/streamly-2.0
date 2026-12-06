@@ -20,7 +20,7 @@ authenticator-app MFA:
 
 - email/password signup starts a pending account
 - email OTP verifies ownership before onboarding continues
-- optional phone verification can use Twilio SMS or Twilio WhatsApp
+- phone verification is disabled; email OTP is the supported delivery channel
 - authenticator-app TOTP is required for completed onboarding
 - login supports email-password, email-otp, phone-sms-otp, and
   phone-whatsapp-otp start methods

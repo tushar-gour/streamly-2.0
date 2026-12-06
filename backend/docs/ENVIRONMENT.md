@@ -163,20 +163,9 @@ Use long random secrets in production.
 Resend credentials are required only when `EMAIL_ENABLED=true` and
 `EMAIL_PROVIDER=resend`.
 
-## SMS / Twilio
+## Phone delivery
 
-| Variable | Required | Safe local example | Purpose |
-| --- | --- | --- | --- |
-| `SMS_ENABLED` | Optional | `false` | Enables real SMS provider calls |
-| `SMS_PROVIDER` | Optional | `noop` local, `twilio` production | SMS provider |
-| `TWILIO_ACCOUNT_SID` | Conditional | empty | Twilio account SID |
-| `TWILIO_AUTH_TOKEN` | Conditional | empty | Twilio auth token |
-| `TWILIO_PHONE_NUMBER` | Conditional | empty | Twilio sender phone |
-| `TWILIO_WHATSAPP_FROM` | Optional | `whatsapp:+14155238886` | Twilio WhatsApp sender |
-| `TWILIO_MESSAGING_SERVICE_SID` | Optional | empty | Twilio messaging service |
-
-Twilio credentials are required only when `SMS_ENABLED=true` and
-`SMS_PROVIDER=twilio`.
+SMS and WhatsApp delivery are disabled. Use Resend email OTP instead.
 
 ## RBAC
 

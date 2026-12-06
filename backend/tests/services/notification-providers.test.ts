@@ -43,13 +43,11 @@ describe("notification providers", () => {
 
     it("uses Resend for verification email and OTP without network calls", async () => {
         configureResend();
-        const send = vi
-            .fn<typeof fetch>()
-            .mockResolvedValue(
-                new Response(JSON.stringify({ id: "test-email-id" }), {
-                    status: 200,
-                })
-            );
+        const send = vi.fn<typeof fetch>().mockResolvedValue(
+            new Response(JSON.stringify({ id: "test-email-id" }), {
+                status: 200,
+            })
+        );
         vi.stubGlobal("fetch", send);
 
         const { createEmailProvider } = await import(
@@ -132,9 +130,6 @@ describe("notification providers", () => {
     });
 
     it("uses no-op SMS provider when SMS delivery is disabled", async () => {
-        process.env.SMS_ENABLED = "false";
-        process.env.SMS_PROVIDER = "noop";
-
         const { createSmsProvider } = await import(
             "../../src/infrastructure/notifications/sms/sms-provider.factory.js"
         );
@@ -151,42 +146,15 @@ describe("notification providers", () => {
         });
     });
 
-    it("builds Twilio SMS payload without real network calls", async () => {
-        const create = vi.fn(async () => ({ sid: "SM123" }));
-        const twilioClient = vi.fn(() => ({ messages: { create } }));
-
-        vi.doMock("twilio", () => ({
-            default: twilioClient,
-        }));
-
-        process.env.SMS_ENABLED = "true";
-        process.env.SMS_PROVIDER = "twilio";
-        process.env.TWILIO_ACCOUNT_SID = "AC123";
-        process.env.TWILIO_AUTH_TOKEN = "twilio-auth-token";
-        process.env.TWILIO_PHONE_NUMBER = "+15555550000";
-
-        const { TwilioSmsProvider, maskPhoneNumber } = await import(
-            "../../src/infrastructure/notifications/sms/twilio-sms.provider.js"
+    it("keeps WhatsApp disabled without an external provider", async () => {
+        const { createWhatsAppProvider } = await import(
+            "../../src/infrastructure/notifications/whatsapp/whatsapp-provider.factory.js"
         );
-
-        const provider = new TwilioSmsProvider();
-        const result = await provider.sendSms({
-            to: "+15555551234",
-            message: "Security notice",
-            userId: "user-1",
-        });
-
-        expect(result).toEqual({
-            delivered: true,
-            provider: "twilio",
-            sid: "SM123",
-        });
-        expect(twilioClient).toHaveBeenCalledWith("AC123", "twilio-auth-token");
-        expect(create).toHaveBeenCalledWith({
-            to: "+15555551234",
-            body: "Security notice",
-            from: "+15555550000",
-        });
-        expect(maskPhoneNumber("+15555551234")).toBe("+*******1234");
+        await expect(
+            createWhatsAppProvider().sendWhatsApp({
+                to: "+15555551234",
+                body: "Security notice",
+            })
+        ).resolves.toEqual({ delivered: false, provider: "noop" });
     });
 });

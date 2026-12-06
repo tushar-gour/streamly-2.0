@@ -75,8 +75,7 @@
     "multer": "^1.4.5-lts.1",
     "otplib": "^13.4.1",
     "pino": "^10.3.1",
-    "swagger-ui-express": "^5.0.1",
-    "twilio": "^6.0.2"
+    "swagger-ui-express": "^5.0.1"
   },
   "devDependencies": {
     "@types/bcrypt": "^6.0.0",

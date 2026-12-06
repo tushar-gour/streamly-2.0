@@ -126,54 +126,18 @@ class AuthPlatformService {
         };
     }
 
-    async signupPhoneStart({ userId, phoneNumber, channel }) {
-        if (!["sms", "whatsapp"].includes(channel)) {
-            throw new ApiError(
-                400,
-                "Phone verification channel must be sms or whatsapp"
-            );
-        }
-
-        const user = await prisma.user.update({
-            where: { id: userId },
-            data: { phoneNumber },
-        });
-
-        const otp = await this.#otpService.createChallenge({
-            userId,
-            identifier: phoneNumber,
-            channel,
-            purpose:
-                channel === "whatsapp"
-                    ? "phone_verification_whatsapp"
-                    : "phone_verification_sms",
-            username: user.username,
-        });
-
-        return {
-            data: { otp },
-            message: "Phone verification OTP sent.",
-        };
+    async signupPhoneStart() {
+        throw new ApiError(
+            503,
+            "Phone verification is unavailable; use email verification"
+        );
     }
 
-    async signupPhoneVerify({ challengeId, code, channel }) {
-        const challenge = await this.#otpService.verifyChallenge({
-            challengeId,
-            code,
-            purpose:
-                channel === "whatsapp"
-                    ? "phone_verification_whatsapp"
-                    : "phone_verification_sms",
-        });
-        if (!challenge.userId)
-            throw new ApiError(400, "Invalid phone challenge");
-
-        await prisma.user.update({
-            where: { id: challenge.userId },
-            data: { phoneVerifiedAt: new Date() },
-        });
-
-        return { data: {}, message: "Phone verified successfully." };
+    async signupPhoneVerify() {
+        throw new ApiError(
+            503,
+            "Phone verification is unavailable; use email verification"
+        );
     }
 
     async setupSignupMfa(userId: string) {
@@ -198,6 +162,13 @@ class AuthPlatformService {
     async loginStart({ method, identifier, password, context, captchaToken }) {
         if (!method || !identifier) {
             throw new ApiError(400, "Login method and identifier are required");
+        }
+
+        if (!["email-password", "email-otp"].includes(method)) {
+            throw new ApiError(
+                400,
+                "Use email-password or email-otp to sign in"
+            );
         }
 
         const risk = await this.#captchaRiskService.shouldRequireCaptcha(
@@ -272,12 +243,10 @@ class AuthPlatformService {
     }
 
     async loginVerifyOtp({ challengeId, code, method, context }) {
-        const purpose =
-            method === "email-otp"
-                ? "login_email_otp"
-                : method === "phone-whatsapp-otp"
-                  ? "login_phone_whatsapp"
-                  : "login_phone_sms";
+        if (method !== "email-otp") {
+            throw new ApiError(400, "Use email OTP to sign in");
+        }
+        const purpose = "login_email_otp";
         const challenge = await this.#otpService.verifyChallenge({
             challengeId,
             code,

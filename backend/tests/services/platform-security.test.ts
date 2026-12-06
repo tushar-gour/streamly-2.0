@@ -1,8 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { hashValue } from "../../src/application/services/otp.service.js";
+import {
+    hashValue,
+    OtpService,
+} from "../../src/application/services/otp.service.js";
 import { NoopCaptchaProvider } from "../../src/infrastructure/security/captcha/noop-captcha.provider.js";
-import { normalizeWhatsAppNumber } from "../../src/infrastructure/notifications/whatsapp/twilio-whatsapp.provider.js";
 
 describe("platform security providers", () => {
     it("hashes OTP values deterministically without returning raw code", () => {
@@ -23,13 +25,16 @@ describe("platform security providers", () => {
         });
     });
 
-    it("normalizes Twilio WhatsApp recipients", () => {
-        expect(normalizeWhatsAppNumber("+15555551234")).toBe(
-            "whatsapp:+15555551234"
-        );
-        expect(normalizeWhatsAppNumber("whatsapp:+15555551234")).toBe(
-            "whatsapp:+15555551234"
-        );
+    it("rejects phone OTP before creating a challenge", async () => {
+        for (const channel of ["sms", "whatsapp"] as const) {
+            await expect(
+                new OtpService().createChallenge({
+                    channel,
+                    identifier: "+15555551234",
+                    purpose: "phone",
+                })
+            ).rejects.toThrow("Phone OTP is unavailable");
+        }
     });
 
     it("keeps provider tests offline", () => {

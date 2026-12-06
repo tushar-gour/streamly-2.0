@@ -33,33 +33,29 @@ services:
         value: https://streamly-api.tushargour.com
       - key: API_DOCS_SERVER_URL
         value: https://streamly-api.tushargour.com
-      - key: CORS_CREDENTIALS
-        value: "true"
       - key: TRUST_PROXY
         value: "1"
-      - key: COOKIE_SECURE
-        value: "true"
-      - key: COOKIE_SAME_SITE
-        value: strict
-      # Upstash credentials are injected directly into Render after approval.
+      # Native Redis connection; provide the TLS redis URL in Render.
+      - key: REDIS_URL
+        sync: false
       - key: REDIS_ENABLED
-        value: "false"
+        value: "true"
       - key: JOBS_ENABLED
         value: "false"
-      - key: CACHE_ENABLED
-        value: "true"
       - key: MEDIA_STORAGE_PROVIDER
         value: s3
       - key: AWS_REGION
         value: ap-south-1
       - key: AWS_S3_BUCKET
         value: streamly-media-tushar
+      - key: AWS_ACCESS_KEY_ID
+        sync: false
+      - key: AWS_SECRET_ACCESS_KEY
+        sync: false
       - key: VIDEO_STREAMING_ENABLED
-        value: "false"
-      - key: THUMBNAIL_GENERATION_ENABLED
-        value: "false"
-      - key: THUMBNAIL_QUEUE_ENABLED
-        value: "false"
+        value: "true"
+      - key: OTP_ENABLED
+        value: "true"
       - key: EMAIL_ENABLED
         value: "true"
       - key: EMAIL_PROVIDER
@@ -68,9 +64,5 @@ services:
         sync: false
       - key: RESEND_FROM_EMAIL
         value: noreply@tushargour.com
-      - key: RESEND_FROM_NAME
-        value: Streamly
-      - key: SMS_ENABLED
-        value: "false"
       - key: CAPTCHA_ENABLED
         value: "false"

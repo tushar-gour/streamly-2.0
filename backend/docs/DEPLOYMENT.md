@@ -105,10 +105,6 @@ Set production-safe values for:
 - `EMAIL_PROVIDER`
 - `RESEND_API_KEY`
 - `RESEND_FROM_EMAIL`
-- `SMS_ENABLED`
-- `SMS_PROVIDER`
-- `TWILIO_ACCOUNT_SID`
-- `TWILIO_AUTH_TOKEN`
 - `THUMBNAIL_GENERATION_ENABLED`
 - `AWS_REGION`
 - `AWS_S3_BUCKET`
@@ -139,12 +135,11 @@ The endpoint supports HTTP Range requests for large video playback and proxies
 trusted stored media URLs. Nginx forwards Range and If-Range headers and keeps
 proxy buffering disabled for streaming behavior.
 
-## Email, SMS, And Thumbnails
+## Email And Thumbnails
 
 - Email verification jobs use Resend when `EMAIL_ENABLED=true` and
   `EMAIL_PROVIDER=resend`.
-- SMS notification infrastructure uses Twilio when `SMS_ENABLED=true` and
-  `SMS_PROVIDER=twilio`.
+- SMS and WhatsApp delivery are disabled; authentication uses email OTP.
 - Thumbnail jobs generate ffmpeg-extracted 16:9 thumbnails for S3 media when
   `THUMBNAIL_GENERATION_ENABLED=true`.
 - Tests and CI use no-op providers and never call real providers.

@@ -183,9 +183,8 @@ sequenceDiagram
 ```
 
 Current queues support email verification, notifications, cleanup, S3 thumbnail
-generation, and job health verification. Email delivery uses Twilio
-Resend when configured, while SMS notification infrastructure uses Twilio
-when enabled.
+generation, and job health verification. Email delivery uses Resend;
+SMS and WhatsApp delivery are disabled.
 
 ## Cache Flow
 
